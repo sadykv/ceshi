@@ -1,0 +1,951 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>古建筑全域感知 + AI智能运维领域治理系统</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --color-bg: #f4f2ec;
+      --color-surface-floor: #ffffff;
+      --color-surface-floor-alt: #fafaf6;
+      --color-surface-module: #18181a;
+      --color-text-display: #0a0a0a;
+      --color-text-body: #444444;
+      --color-text-muted: #7a7a7a;
+      --color-text-subtle: #a8a6a0;
+      --color-text-on-dark: #f8f8f8;
+      --color-text-on-dark-body: #d4d4d2;
+      --color-text-on-dark-muted: #9a9a98;
+      --color-accent-primary: #ff5a1f;
+      --color-accent-hover: #ff4500;
+      --color-border-subtle: rgba(10,10,10,0.06);
+      --color-border-hairline: rgba(10,10,10,0.10);
+      --color-border-strong: rgba(10,10,10,0.18);
+      --color-pinstripe: rgba(10,10,10,0.06);
+      --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-card: 12px;
+      --radius-lg: 16px;
+      --radius-module: 24px;
+      --radius-pill: 9999px;
+    }
+
+    body {
+      font-family: var(--font-mono);
+      background-color: var(--color-bg);
+      color: var(--color-text-body);
+      line-height: 1.6;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-bottom: 24px;
+    }
+    .eyebrow__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent-primary);
+      flex: 0 0 auto;
+    }
+
+    .card {
+      background: var(--color-surface-floor-alt);
+      border: 1px solid var(--color-border-hairline);
+      border-radius: var(--radius-card);
+      transition: border-color 100ms linear;
+    }
+    .card:hover {
+      border-color: var(--color-border-strong);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      background: var(--color-text-display);
+      color: var(--color-surface-floor);
+      border: 1px solid var(--color-text-display);
+      border-radius: var(--radius-md);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 100ms linear;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--color-text-display);
+    }
+
+    .window {
+      border: 1px solid var(--color-border-hairline);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: var(--color-surface-floor-alt);
+    }
+    .window__chrome {
+      height: 36px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .window__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent-primary);
+    }
+    .window__label {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+    .window__body { padding: 20px; }
+
+    .chip-tag {
+      display: inline-flex;
+      align-items: center;
+      background: var(--color-border-subtle);
+      color: var(--color-text-display);
+      border-radius: var(--radius-sm);
+      padding: 3px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .heading-card {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.20;
+      letter-spacing: -0.01em;
+      color: var(--color-text-display);
+    }
+
+    .body-mono-sm {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--color-text-body);
+    }
+
+    .floor-cream-pinstripe {
+      background-color: var(--color-bg);
+      background-image: repeating-linear-gradient(-45deg, var(--color-pinstripe) 0, var(--color-pinstripe) 1px, transparent 1px, transparent 8px);
+    }
+
+    .module-dark {
+      background: var(--color-surface-module);
+      border-radius: var(--radius-module);
+      color: var(--color-text-on-dark-body);
+    }
+
+    .marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 32s linear infinite;
+      gap: 64px;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .marquee__logo {
+      font-size: 14px;
+      color: var(--color-text-muted);
+      flex: 0 0 auto;
+    }
+
+    .metric-xl {
+      font-size: clamp(56px, 8vw, 112px);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--color-text-display);
+    }
+
+    .nav-link {
+      position: relative;
+      padding: 8px 16px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition: color 100ms linear;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--color-accent-primary);
+    }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--color-accent-primary);
+    }
+
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    @media (max-width: 768px) {
+      .heading-card { font-size: 20px; }
+      .grid-cols-3 { grid-template-columns: 1fr; }
+      .grid-cols-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // Navigation Component
+    function Navigation({ currentPage, setCurrentPage }) {
+      const navItems = [
+        { id: 'home', label: '首页' },
+        { id: 'models', label: '模型库' },
+        { id: 'patents', label: '专利库' },
+        { id: 'analysis', label: '技术分析' },
+        { id: 'support', label: '问题售后' }
+      ];
+
+      return (
+        <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b" style={{ borderColor: 'var(--color-border-subtle)' }}>
+          <div className="max-w-[1280px] mx-auto px-8">
+            <div className="flex items-center justify-between h-16">
+              <div 
+                className="flex items-center gap-3 cursor-pointer"
+                onClick={() => setCurrentPage('home')}
+              >
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: 'var(--color-surface-module)' }}>
+                  <span style={{ color: 'var(--color-accent-primary)', fontWeight: 'bold', fontSize: '18px' }}>古建</span>
+                </div>
+                <div>
+                  <h1 className="font-sans text-lg font-semibold leading-tight" style={{ color: 'var(--color-text-display)' }}>
+                    古建筑全域感知系统
+                  </h1>
+                  <p className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+                    AI智能运维治理平台
+                  </p>
+                </div>
+              </div>
+
+              <div className="hidden md:flex items-center gap-1">
+                {navItems.map((item) => (
+                  <a
+                    key={item.id}
+                    href="#"
+                    onClick={(e) => { e.preventDefault(); setCurrentPage(item.id); }}
+                    className={`nav-link ${currentPage === item.id ? 'active' : ''}`}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </nav>
+      );
+    }
+
+    // Footer Component
+    function Footer() {
+      return (
+        <footer className="bg-white border-t mt-16" style={{ borderColor: 'var(--color-border-subtle)' }}>
+          <div className="max-w-[1280px] mx-auto px-8 py-12">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+              <div>
+                <h3 className="font-sans text-lg font-semibold mb-4" style={{ color: 'var(--color-text-display)' }}>
+                  古建筑全域感知系统
+                </h3>
+                <p className="text-[12px] leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
+                  基于智慧城市文物数字化建设标准，提供空天地一体化全域监测、AI病害智能识别、数字孪生古建管护服务。
+                </p>
+              </div>
+              <div>
+                <h4 className="text-[11px] uppercase tracking-wider mb-4" style={{ color: 'var(--color-text-muted)' }}>核心功能</h4>
+                <ul className="space-y-2 text-[12px]" style={{ color: 'var(--color-text-body)' }}>
+                  <li><a href="#" className="hover:text-[#ff5a1f]">AI算法模型库</a></li>
+                  <li><a href="#" className="hover:text-[#ff5a1f]">知识产权专利库</a></li>
+                  <li><a href="#" className="hover:text-[#ff5a1f]">技术分析报告</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-[11px] uppercase tracking-wider mb-4" style={{ color: 'var(--color-text-muted)' }}>技术支持</h4>
+                <ul className="space-y-2 text-[12px]" style={{ color: 'var(--color-text-body)' }}>
+                  <li><a href="#" className="hover:text-[#ff5a1f]">在线报修</a></li>
+                  <li><a href="#" className="hover:text-[#ff5a1f]">技术咨询</a></li>
+                  <li><a href="#" className="hover:text-[#ff5a1f]">维保服务</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-[11px] uppercase tracking-wider mb-4" style={{ color: 'var(--color-text-muted)' }}>联系我们</h4>
+                <ul className="space-y-2 text-[12px]" style={{ color: 'var(--color-text-body)' }}>
+                  <li>电话：400-888-9999</li>
+                  <li>邮箱：support@ancient-building.ai</li>
+                  <li>地址：北京市海淀区科技园区</li>
+                </ul>
+              </div>
+            </div>
+            <div className="mt-8 pt-8 border-t text-center text-[11px]" style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-subtle)' }}>
+              © 2026 古建筑全域感知 + AI智能运维领域治理系统. All rights reserved.
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    // Home Page
+    function HomePage({ setCurrentPage }) {
+      return (
+        <div>
+          {/* Hero Section */}
+          <section className="bg-white py-24">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                  <div className="eyebrow mb-6">
+                    <span className="eyebrow__dot"></span>
+                    空天地一体化全域监测
+                  </div>
+                  <h1 className="font-sans text-5xl md:text-6xl font-semibold leading-tight tracking-tight mb-8" style={{ color: 'var(--color-text-display)' }}>
+                    古建筑全域感知<br />
+                    <span style={{ color: 'var(--color-accent-primary)' }}>AI智能运维</span>系统
+                  </h1>
+                  <p className="text-[14px] leading-relaxed mb-8 max-w-xl">
+                    基于智慧城市文物数字化建设标准，融合卫星遥感、无人机巡检、地面传感器网络，
+                    实现古建筑全生命周期智能监测与预防性保护。
+                  </p>
+                  <div className="flex flex-wrap gap-4">
+                    <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('models'); }} className="btn-primary">
+                      探索模型库 <i className="fas fa-arrow-right text-xs"></i>
+                    </a>
+                    <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('support'); }} className="inline-flex items-center gap-2 px-4 py-2 text-[11px] uppercase tracking-wider hover:text-[#ff5a1f] transition-colors" style={{ color: 'var(--color-text-display)' }}>
+                      联系我们 <i className="fas fa-arrow-right text-xs"></i>
+                    </a>
+                  </div>
+                </div>
+                <div className="relative">
+                  <div className="window">
+                    <div className="window__chrome">
+                      <span className="window__dot"></span>
+                      <span className="window__label">全域监测系统架构</span>
+                    </div>
+                    <div className="window__body p-8 min-h-[400px] flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #eff6ff 0%, #ecfeff 100%)' }}>
+                      <div className="text-center">
+                        <i className="fas fa-satellite text-6xl mb-4" style={{ color: '#2563eb' }}></i>
+                        <p className="text-sm" style={{ color: '#4b5563' }}>卫星遥感 + 无人机 + 物联网传感器</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Trust Marquee */}
+          <section className="floor-cream-pinstripe py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-8">
+                <span className="eyebrow__dot"></span>
+                已服务全国重点文物保护单位
+              </div>
+              <div className="marquee">
+                {['故宫博物院', '苏州园林', '敦煌莫高窟', '布达拉宫', '应县木塔', '天坛公园', '颐和园', '承德避暑山庄'].map((name, i) => (
+                  <div key={i} className="marquee__logo flex items-center gap-3 px-6">
+                    <i className="fas fa-landmark text-xl"></i>
+                    <span>{name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Core Technologies */}
+          <section className="bg-white py-24">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-6">
+                <span className="eyebrow__dot"></span>
+                核心技术亮点
+              </div>
+              <h2 className="font-sans text-4xl md:text-5xl font-semibold mb-16" style={{ color: 'var(--color-text-display)' }}>
+                三大核心技术体系
+              </h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {[
+                  { icon: 'fa-satellite', color: '#2563eb', title: '空天地一体化监测', desc: '整合卫星遥感、无人机航拍、地面传感器网络，构建三维立体监测体系，实现毫米级形变监测和微环境实时感知。' },
+                  { icon: 'fa-brain', color: '#0891b2', title: 'AI病害智能识别', desc: '基于深度学习算法，自动识别裂缝、风化、虫蛀等30+种古建病害类型，准确率达95%以上，提前预警潜在风险。' },
+                  { icon: 'fa-building', color: '#4f46e5', title: '数字孪生管护', desc: '构建高精度BIM模型，实现古建筑数字化存档与虚拟修复模拟，支持修缮方案预演和效果评估。' }
+                ].map((item, i) => (
+                  <div key={i} className="card p-8">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-6" style={{ backgroundColor: item.color + '20' }}>
+                      <i className={`fas ${item.icon} text-xl`} style={{ color: item.color }}></i>
+                    </div>
+                    <h3 className="heading-card mb-4">{item.title}</h3>
+                    <p className="body-mono-sm leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Case Studies */}
+          <section className="bg-white py-24">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-6">
+                <span className="eyebrow__dot"></span>
+                项目案例
+              </div>
+              <h2 className="font-sans text-4xl md:text-5xl font-semibold mb-16" style={{ color: 'var(--color-text-display)' }}>
+                成功落地案例
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {[
+                  { title: '故宫太和殿', type: '世界文化遗产', stats: ['监测点位: 128个', '预警次数: 23次', '准确率: 97.8%'] },
+                  { title: '苏州园林群', type: '古典园林保护', stats: ['覆盖面积: 5.2km²', '建筑数量: 86座', '运行时长: 3年'] },
+                  { title: '敦煌莫高窟', type: '石窟寺保护', stats: ['洞窟数量: 492个', '壁画面积: 4.5万m²', '微环境监测: 24/7'] }
+                ].map((caseItem, index) => (
+                  <div key={index} className="card overflow-hidden">
+                    <div className="h-48 bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center">
+                      <i className="fas fa-landmark text-6xl" style={{ color: 'var(--color-text-muted)' }}></i>
+                    </div>
+                    <div className="p-6">
+                      <span className="chip-tag mb-3">{caseItem.type}</span>
+                      <h3 className="heading-card mb-4">{caseItem.title}</h3>
+                      <ul className="space-y-2">
+                        {caseItem.stats.map((stat, i) => (
+                          <li key={i} className="body-mono-sm flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
+                            <i className="fas fa-check-circle text-xs" style={{ color: 'var(--color-accent-primary)' }}></i>
+                            {stat}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* CTA Section */}
+          <section className="floor-cream-pinstripe py-24">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="module-dark p-16 rounded-3xl text-center">
+                <h2 className="font-sans text-4xl md:text-5xl font-semibold mb-6" style={{ color: 'var(--color-text-on-dark)' }}>
+                  开启古建筑智慧保护之旅
+                </h2>
+                <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: 'var(--color-text-on-dark-body)' }}>
+                  立即联系我们的专家团队，获取定制化解决方案
+                </p>
+                <div className="flex flex-wrap justify-center gap-4">
+                  <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('support'); }} className="btn-primary" style={{ background: 'var(--color-accent-primary)', borderColor: 'var(--color-accent-primary)', color: '#0a0a0a' }}>
+                    预约演示 <i className="fas fa-arrow-right text-xs"></i>
+                  </a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('models'); }} className="inline-flex items-center gap-2 px-6 py-3 text-[11px] uppercase tracking-wider border rounded-md transition-colors" style={{ color: 'var(--color-text-on-dark)', borderColor: 'rgba(255,255,255,0.14)' }}>
+                    浏览模型库
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // Model Library Page
+    function ModelLibraryPage() {
+      const [selectedCategory, setSelectedCategory] = useState('all');
+      
+      const categories = [
+        { id: 'all', label: '全部模型' },
+        { id: 'damage', label: '病害分割' },
+        { id: 'reconstruction', label: '三维重建' },
+        { id: 'bim', label: 'BIM建模' },
+        { id: 'monitoring', label: '环境监测' }
+      ];
+
+      const models = [
+        { name: 'CrackSeg-Net v3.0', category: 'damage', accuracy: '96.8%', downloads: 2340, rating: 4.9, tags: ['深度学习', '图像分割'], params: '参数量: 45M', framework: 'PyTorch 2.0+' },
+        { name: 'HeritageRecon Pro', category: 'reconstruction', accuracy: '98.2%', downloads: 1856, rating: 4.8, tags: ['三维重建', '点云处理'], params: '参数量: 120M', framework: 'TensorFlow 2.x' },
+        { name: 'BIM-AutoGen', category: 'bim', accuracy: '94.5%', downloads: 1523, rating: 4.7, tags: ['BIM', '自动化'], params: '参数量: 85M', framework: 'PyTorch + Revit API' },
+        { name: 'MicroClimate-Predict', category: 'monitoring', accuracy: '97.1%', downloads: 987, rating: 4.9, tags: ['时序预测', '环境监测'], params: '参数量: 32M', framework: 'LSTM + Transformer' },
+        { name: 'WeatheringDetect AI', category: 'damage', accuracy: '95.3%', downloads: 1245, rating: 4.6, tags: ['风化检测', '材质分析'], params: '参数量: 56M', framework: 'PyTorch 2.0+' },
+        { name: 'StructureHealth Monitor', category: 'monitoring', accuracy: '99.1%', downloads: 2100, rating: 4.9, tags: ['结构监测', '传感器融合'], params: '参数量: 28M', framework: 'Python + C++' }
+      ];
+
+      const filteredModels = selectedCategory === 'all' ? models : models.filter(m => m.category === selectedCategory);
+
+      return (
+        <div>
+          <section className="bg-white py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-6">
+                <span className="eyebrow__dot"></span>
+                AI算法模型库
+              </div>
+              <h1 className="font-sans text-4xl md:text-5xl font-semibold mb-4" style={{ color: 'var(--color-text-display)' }}>
+                古建病害智能识别模型集合
+              </h1>
+              <p className="text-[14px] max-w-2xl">
+                汇聚行业领先的AI算法模型，涵盖病害分割、三维重建、BIM建模、环境监测四大类，
+                支持在线预览与快速部署。
+              </p>
+            </div>
+          </section>
+
+          <section className="py-8 border-y" style={{ background: 'var(--color-surface-floor-alt)', borderColor: 'var(--color-border-subtle)' }}>
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="flex items-center gap-2 overflow-x-auto">
+                {categories.map(cat => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`px-4 py-2 text-[11px] uppercase tracking-wider whitespace-nowrap rounded-md transition-all duration-100 ${
+                      selectedCategory === cat.id ? 'text-white' : 'border'
+                    }`}
+                    style={selectedCategory === cat.id ? { background: 'var(--color-surface-module)' } : { background: 'var(--color-surface-floor)', borderColor: 'var(--color-border-hairline)', color: 'var(--color-text-muted)' }}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-white py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredModels.map((model, index) => (
+                  <div key={index} className="card p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #3b82f6, #06b6d4)' }}>
+                          <i className="fas fa-brain text-white"></i>
+                        </div>
+                        <div>
+                          <h3 className="heading-card text-base">{model.name}</h3>
+                          <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{model.category}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <i className="fas fa-star text-xs" style={{ color: 'var(--color-accent-primary)' }}></i>
+                        <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{model.rating}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {model.tags.map((tag, i) => (
+                        <span key={i} className="chip-tag">{tag}</span>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2 mb-6 p-4 rounded-lg" style={{ background: 'var(--color-surface-floor-alt)' }}>
+                      <div className="flex justify-between text-xs">
+                        <span style={{ color: 'var(--color-text-muted)' }}>准确率</span>
+                        <span style={{ color: 'var(--color-text-display)', fontWeight: '500' }}>{model.accuracy}</span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span style={{ color: 'var(--color-text-muted)' }}>{model.params}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: 'var(--color-border-subtle)' }}>
+                      <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                        <span><i className="fas fa-download mr-1"></i>{model.downloads}</span>
+                        <span>{model.framework}</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <button className="p-2 hover:text-[#0a0a0a] transition-colors" style={{ color: 'var(--color-text-muted)' }}><i className="fas fa-eye"></i></button>
+                        <button className="p-2 hover:text-[#0a0a0a] transition-colors" style={{ color: 'var(--color-text-muted)' }}><i className="fas fa-play"></i></button>
+                        <button className="p-2 hover:text-[#0a0a0a] transition-colors" style={{ color: 'var(--color-text-muted)' }}><i className="fas fa-code"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // Patent Library Page
+    function PatentLibraryPage() {
+      const patents = [
+        { type: 'invention', title: '基于多源数据融合的古建筑病害智能识别方法', patentNo: 'ZL202310123456.7', inventors: '张明、李华、王强', date: '2023-08-15', status: '已授权', abstract: '本发明公开了一种基于卫星遥感、无人机影像和地面传感器多源数据融合的古建筑病害智能识别方法...', category: 'AI运维算法' },
+        { type: 'invention', title: '古建筑微环境自适应监测系统及方法', patentNo: 'ZL202310234567.8', inventors: '陈静、刘伟', date: '2023-06-20', status: '已授权', abstract: '一种能够根据古建筑类型和环境特点自适应调整监测参数的智能监测系统...', category: '智能感知设备' },
+        { type: 'utility', title: '一种古建筑构件三维扫描定位装置', patentNo: 'ZL202320345678.9', inventors: '赵磊、孙丽', date: '2023-09-10', status: '已授权', abstract: '本实用新型涉及一种用于古建筑构件高精度三维扫描的定位装置...', category: '智能感知设备' },
+        { type: 'invention', title: '基于数字孪生的古建筑预防性维护决策系统', patentNo: 'ZL202310456789.0', inventors: '周涛、吴敏、郑浩', date: '2023-11-05', status: '审查中', abstract: '构建古建筑数字孪生模型，结合历史维修记录、实时监测数据和环境预测...', category: 'AI运维算法' }
+      ];
+
+      return (
+        <div>
+          <section className="bg-white py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-6">
+                <span className="eyebrow__dot"></span>
+                知识产权专利库
+              </div>
+              <h1 className="font-sans text-4xl md:text-5xl font-semibold mb-4" style={{ color: 'var(--color-text-display)' }}>
+                古建保护核心技术专利
+              </h1>
+              <p className="text-[14px] max-w-2xl">
+                系统收纳古建筑修护、智能感知设备、AI运维算法相关知识产权专利，
+                涵盖发明专利与实用新型专利两大类别。
+              </p>
+            </div>
+          </section>
+
+          <section className="py-8 border-y" style={{ background: 'var(--color-surface-floor-alt)', borderColor: 'var(--color-border-subtle)' }}>
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {[
+                  { icon: 'fa-award', value: '50+', label: '专利总数' },
+                  { icon: 'fa-file-alt', value: '32', label: '发明专利' },
+                  { icon: 'fa-building', value: '18', label: '实用新型' },
+                  { icon: 'fa-microchip', value: '15', label: '已落地应用' }
+                ].map((stat, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: 'var(--color-surface-module)' }}>
+                      <i className={`fas ${stat.icon}`} style={{ color: 'var(--color-accent-primary)' }}></i>
+                    </div>
+                    <div>
+                      <div className="text-xl font-semibold" style={{ color: 'var(--color-text-display)' }}>{stat.value}</div>
+                      <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-white pb-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="space-y-4">
+                {patents.map((patent, index) => (
+                  <div key={index} className="card p-6">
+                    <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <span className={`chip-tag ${patent.type === 'invention' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
+                              {patent.type === 'invention' ? '发明专利' : '实用新型'}
+                            </span>
+                            <span className="chip-tag">{patent.category}</span>
+                          </div>
+                          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{patent.date}</span>
+                        </div>
+
+                        <h3 className="heading-card text-lg mb-2">{patent.title}</h3>
+                        <p className="text-xs mb-3" style={{ color: 'var(--color-text-muted)' }}>专利号: {patent.patentNo} | 发明人: {patent.inventors}</p>
+                        
+                        <p className="body-mono-sm mb-4">{patent.abstract}</p>
+                      </div>
+
+                      <div className="flex lg:flex-col gap-2 flex-shrink-0">
+                        <button className="btn-primary text-xs px-4 py-2">查看详情</button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // Tech Analysis Page
+    function TechAnalysisPage() {
+      return (
+        <div>
+          <section className="bg-white py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-6">
+                <span className="eyebrow__dot"></span>
+                技术分析中心
+              </div>
+              <h1 className="font-sans text-4xl md:text-5xl font-semibold mb-4" style={{ color: 'var(--color-text-display)' }}>
+                行业前沿与技术洞察
+              </h1>
+              <p className="text-[14px] max-w-2xl">
+                汇总行业前沿文献、古建运维行业报告、技术迭代分析、同类产品对标研判，
+                搭载行业数据可视化图表与技术发展趋势专栏。
+              </p>
+            </div>
+          </section>
+
+          <section className="bg-white py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-6">
+                <span className="eyebrow__dot"></span>
+                行业文献与报告
+              </div>
+
+              <div className="space-y-4">
+                {[
+                  { category: 'industry', title: '2026年中国古建筑数字化保护行业发展白皮书', author: '中国文物保护技术协会', date: '2026-05-20', pages: 128, summary: '全面分析古建筑数字化保护行业现状、市场规模、技术发展趋势及政策环境...' },
+                  { category: 'research', title: '基于深度学习的古建筑木结构病害识别研究', author: '清华大学建筑学院', date: '2026-04-15', pages: 24, summary: '提出一种改进的YOLOv8算法，针对古建筑木结构常见病害进行高精度识别...' },
+                  { category: 'trend', title: 'AI技术在文化遗产保护中的应用趋势报告', author: '国际古迹遗址理事会', date: '2026-03-10', pages: 56, summary: '梳理全球范围内AI技术在文化遗产保护领域的最新应用案例...' }
+                ].map((report, i) => (
+                  <div key={i} className="card p-6">
+                    <div className="flex flex-col md:flex-row md:items-start gap-6">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-3">
+                          <span className={`chip-tag ${report.category === 'industry' ? 'bg-blue-100 text-blue-700' : report.category === 'research' ? 'bg-green-100 text-green-700' : 'bg-purple-100 text-purple-700'}`}>
+                            {report.category === 'industry' ? '行业报告' : report.category === 'research' ? '学术文献' : '趋势分析'}
+                          </span>
+                          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{report.date}</span>
+                        </div>
+
+                        <h3 className="heading-card text-lg mb-2">{report.title}</h3>
+                        <p className="text-xs mb-3" style={{ color: 'var(--color-text-muted)' }}>作者: {report.author} | {report.pages}页</p>
+                        
+                        <p className="body-mono-sm mb-4">{report.summary}</p>
+                      </div>
+
+                      <div className="flex md:flex-col gap-2 flex-shrink-0">
+                        <button className="btn-primary text-xs px-4 py-2"><i className="fas fa-download mr-2"></i>下载</button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="floor-cream-pinstripe py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="module-dark p-12 rounded-3xl">
+                <div className="eyebrow mb-6" style={{ color: 'var(--color-text-on-dark-muted)' }}>
+                  <span className="eyebrow__dot"></span>
+                  技术发展趋势专栏
+                </div>
+                <h2 className="font-sans text-3xl font-semibold mb-8" style={{ color: 'var(--color-text-on-dark)' }}>
+                  2026-2030 古建保护技术展望
+                </h2>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {[
+                    { title: '多模态AI融合', desc: '视觉、声学、热成像等多源数据融合的AI诊断模型将成为主流，提升病害识别准确率至99%以上。', trend: '↑ 高速增长' },
+                    { title: '边缘计算普及', desc: '监测设备本地化智能处理能力增强，减少数据传输延迟，实现毫秒级预警响应。', trend: '↑ 快速增长' },
+                    { title: '数字孪生深化', desc: '从静态建模向动态仿真演进，支持修缮方案虚拟验证和长期效果预测。', trend: '→ 稳定发展' },
+                    { title: '区块链存证', desc: '利用区块链技术实现监测数据不可篡改存证，满足文物档案法律效力要求。', trend: '↑ 新兴应用' }
+                  ].map((item, i) => (
+                    <div key={i} className="rounded-xl p-6" style={{ background: '#232325' }}>
+                      <div className="flex items-center justify-between mb-3">
+                        <h3 className="heading-card" style={{ color: 'var(--color-text-on-dark)' }}>{item.title}</h3>
+                        <span className="text-xs" style={{ color: 'var(--color-accent-primary)' }}>{item.trend}</span>
+                      </div>
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-on-dark-body)' }}>{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // After Sales Page
+    function AfterSalesPage() {
+      const [activeService, setActiveService] = useState('repair');
+
+      return (
+        <div>
+          <section className="bg-white py-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="eyebrow mb-6">
+                <span className="eyebrow__dot"></span>
+                问题售后服务中心
+              </div>
+              <h1 className="font-sans text-4xl md:text-5xl font-semibold mb-4" style={{ color: 'var(--color-text-display)' }}>
+                全天候技术支持
+              </h1>
+              <p className="text-[14px] max-w-2xl">
+                搭建运维报修提交、故障工单流转、线上技术咨询、项目落地售后方案、
+                维保服务申请闭环管理页面。
+              </p>
+            </div>
+          </section>
+
+          <section className="py-8 border-y" style={{ background: 'var(--color-surface-floor-alt)', borderColor: 'var(--color-border-subtle)' }}>
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {[
+                  { icon: 'fa-clock', value: '< 2h', label: '平均响应时间' },
+                  { icon: 'fa-check-circle', value: '98.5%', label: '问题解决率' },
+                  { icon: 'fa-headset', value: '7×24', label: '在线支持' },
+                  { icon: 'fa-file-check', value: '500+', label: '累计服务工单' }
+                ].map((stat, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: 'var(--color-surface-module)' }}>
+                      <i className={`fas ${stat.icon}`} style={{ color: 'var(--color-accent-primary)' }}></i>
+                    </div>
+                    <div>
+                      <div className="text-xl font-semibold" style={{ color: 'var(--color-text-display)' }}>{stat.value}</div>
+                      <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-white py-12">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="flex flex-wrap gap-4 justify-center">
+                {[
+                  { id: 'repair', label: '运维报修', icon: 'fa-wrench' },
+                  { id: 'consult', label: '技术咨询', icon: 'fa-comment-dots' },
+                  { id: 'maintenance', label: '维保服务', icon: 'fa-file-check' }
+                ].map((service) => (
+                  <button
+                    key={service.id}
+                    onClick={() => setActiveService(service.id)}
+                    className={`flex items-center gap-3 px-6 py-4 rounded-xl border transition-all duration-100 ${
+                      activeService === service.id ? 'text-white' : 'hover:border-[rgba(10,10,10,0.18)]'
+                    }`}
+                    style={activeService === service.id ? { background: 'var(--color-surface-module)', borderColor: 'var(--color-surface-module)' } : { background: 'var(--color-surface-floor)', borderColor: 'var(--color-border-hairline)', color: 'var(--color-text-body)' }}
+                  >
+                    <i className={`fas ${service.icon}`}></i>
+                    <span className="text-sm font-medium">{service.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-white pb-16">
+            <div className="max-w-[1280px] mx-auto px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2">
+                  <div className="card p-8">
+                    <h2 className="heading-card text-xl mb-6 flex items-center gap-2">
+                      <i className={`fas ${activeService === 'repair' ? 'fa-wrench' : activeService === 'consult' ? 'fa-comment-dots' : 'fa-file-check'}`} style={{ color: 'var(--color-accent-primary)' }}></i>
+                      {activeService === 'repair' && '提交运维报修'}
+                      {activeService === 'consult' && '提交技术咨询'}
+                      {activeService === 'maintenance' && '申请维保服务'}
+                    </h2>
+
+                    <form className="space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                          <label className="block text-xs mb-2 uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>项目名称</label>
+                          <input type="text" placeholder="请输入项目名称" className="w-full px-4 py-3 border rounded-md text-sm focus:outline-none focus:border-[#ff5a1f] transition-colors" style={{ background: 'var(--color-surface-floor-alt)', borderColor: 'var(--color-border-hairline)' }} />
+                        </div>
+                        <div>
+                          <label className="block text-xs mb-2 uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>联系人</label>
+                          <input type="text" placeholder="请输入联系人姓名" className="w-full px-4 py-3 border rounded-md text-sm focus:outline-none focus:border-[#ff5a1f] transition-colors" style={{ background: 'var(--color-surface-floor-alt)', borderColor: 'var(--color-border-hairline)' }} />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs mb-2 uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>联系电话</label>
+                        <input type="tel" placeholder="请输入联系电话" className="w-full px-4 py-3 border rounded-md text-sm focus:outline-none focus:border-[#ff5a1f] transition-colors" style={{ background: 'var(--color-surface-floor-alt)', borderColor: 'var(--color-border-hairline)' }} />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs mb-2 uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>问题描述</label>
+                        <textarea rows={5} placeholder="请详细描述您遇到的问题或需求..." className="w-full px-4 py-3 border rounded-md text-sm focus:outline-none focus:border-[#ff5a1f] transition-colors resize-none" style={{ background: 'var(--color-surface-floor-alt)', borderColor: 'var(--color-border-hairline)' }}></textarea>
+                      </div>
+
+                      <button type="submit" className="btn-primary w-full md:w-auto">
+                        <i className="fas fa-paper-plane mr-2"></i>提交工单
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="card p-6">
+                    <h3 className="heading-card mb-4">联系方式</h3>
+                    <ul className="space-y-4">
+                      <li className="flex items-start gap-3">
+                        <i className="fas fa-phone mt-0.5" style={{ color: 'var(--color-accent-primary)' }}></i>
+                        <div>
+                          <div className="text-xs mb-1" style={{ color: 'var(--color-text-muted)' }}>服务热线</div>
+                          <div className="text-sm" style={{ color: 'var(--color-text-display)' }}>400-888-9999</div>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <i className="fas fa-envelope mt-0.5" style={{ color: 'var(--color-accent-primary)' }}></i>
+                        <div>
+                          <div className="text-xs mb-1" style={{ color: 'var(--color-text-muted)' }}>技术支持邮箱</div>
+                          <div className="text-sm" style={{ color: 'var(--color-text-display)' }}>support@ancient-building.ai</div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // Main App
+    function App() {
+      const [currentPage, setCurrentPage] = useState('home');
+
+      const renderPage = () => {
+        switch(currentPage) {
+          case 'home': return <HomePage setCurrentPage={setCurrentPage} />;
+          case 'models': return <ModelLibraryPage />;
+          case 'patents': return <PatentLibraryPage />;
+          case 'analysis': return <TechAnalysisPage />;
+          case 'support': return <AfterSalesPage />;
+          default: return <HomePage setCurrentPage={setCurrentPage} />;
+        }
+      };
+
+      return (
+        <div className="min-h-screen">
+          <Navigation currentPage={currentPage} setCurrentPage={setCurrentPage} />
+          <main>{renderPage()}</main>
+          <Footer />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
